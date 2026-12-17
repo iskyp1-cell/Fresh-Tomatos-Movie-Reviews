@@ -8,6 +8,7 @@
 </head>
 <body>
   <!-- Samiha Chowdhury: Splash page. -->
+  <!-- This is the welcome screen where folks can sign in, make an account, or jump right in as a guest. -->
   <section class="splashScreen" aria-labelledby="splash-title">
     <section class="splashCard">
       <img
@@ -72,50 +73,48 @@
       </form>
     </section>
   </section>
-
   <div class="pageLayout">
+    <!-- The top bar houses the logo, movie search box, theme switcher, and quick links to ratings, watchlist, and sign-out. -->
     <header class="topBar">
       <div class="brandIdentity">
         <img class="brandLogo" src="Tomato-Whole-Green-Clip-Art.png" alt="" />
         <p class="brandName">Fresh Tomatoes</p>
       </div>
-
-      <form class="movieSearchForm" id="movie-search-form" role="search">
+      <form class="movieSearchForm" action="results.html" method="get">
         <input
           class="movieSearch"
           id="movie-search"
+          name="q"
           type="search"
           placeholder="Search movies..."
           aria-label="Search movies"
+          required
         />
+        <button class="watchlistToggle searchButton" type="submit">Search</button>
       </form>
-
       <div class="headerActions">
         <span class="accountName" id="account-name"></span>
         <button class="watchlistToggle themeToggle" id="theme-toggle" type="button">
-          <span aria-hidden="true">&#9728;</span>
+          <span aria-hidden="true">☀</span>
           <span class="themeToggleLabel">Light Mode</span>
         </button>
-
         <a class="watchlistToggle" id="ratings-toggle" href="ratings.html">
-          <span aria-hidden="true">&#9733;</span>
+          <span aria-hidden="true">★</span>
           Ratings
         </a>
-
         <a class="watchlistToggle" id="watchlist-toggle" href="watchlist.html">
-          <span aria-hidden="true">&#9825;</span>
+          <span aria-hidden="true">♡</span>
           Watchlist
           <span class="watchlistCount" id="watchlist-count">0</span>
         </a>
-
         <button class="watchlistToggle" id="logout-button" type="button">
-          <span id="logout-icon" aria-hidden="true">&#8599;</span>
+          <span id="logout-icon" aria-hidden="true">↗</span>
           <span id="logout-label">Sign out</span>
         </button>
       </div>
     </header>
-
     <main class="mainContent">
+      <!-- This main panel shows the carousel, search results grid, and the detailed card for whichever movie is selected. -->
       <div class="moviePanel">
         <div class="movieCarousel" role="region" aria-label="Featured movie carousel">
           <button
@@ -125,13 +124,11 @@
             aria-controls="movie-carousel-track"
             disabled
           >‹</button>
-
           <div
             class="movieCarouselTrack"
             id="movie-carousel-track"
             tabindex="0"
           ></div>
-
           <button
             class="carouselButton nextButton"
             type="button"
@@ -140,13 +137,11 @@
             disabled
           >›</button>
         </div>
-
+        <div class="searchResultsGrid" id="api-results"></div>
         <article class="movieCard" data-movie-id="featuredMovie">
           <img class="moviePoster" alt="Selected movie poster" hidden />
-
           <div class="movieInfo">
             <h2 class="movieTitle"></h2>
-
             <p class="movieMetadata">
               <strong>Genre:</strong>
               <span id="movie-genre">Unavailable</span>
@@ -154,22 +149,24 @@
               <strong>Duration:</strong>
               <span id="movie-runtime">Unavailable</span>
             </p>
-
             <details class="movieDescription">
               <summary>About This Movie</summary>
               <p id="movie-description">Description unavailable.</p>
             </details>
-
             <button class="watchlistAddButton" type="button">
               Add to Watchlist
             </button>
           </div>
         </article>
+        <p
+          class="searchStatus"
+          id="search-status"
+          role="status"
+        ></p>
       </div>
-
+      <!-- This sidebar lines up six suggested movies with genres and quick watchlist buttons. -->
       <section class="recommendationPanel">
         <h2>You May Also Enjoy:</h2>
-
         <article class="recommendationCard" data-movie-id="recommendation-1">
           <img class="recommendationPoster" alt="Recommended movie poster" hidden />
           <div class="recommendationInfo">
@@ -180,7 +177,6 @@
             <button class="watchlistAddButton" type="button">Add to Watchlist</button>
           </div>
         </article>
-
         <article class="recommendationCard" data-movie-id="recommendation-2">
           <img class="recommendationPoster" alt="Recommended movie poster" hidden />
           <div class="recommendationInfo">
@@ -191,7 +187,6 @@
             <button class="watchlistAddButton" type="button">Add to Watchlist</button>
           </div>
         </article>
-
         <article class="recommendationCard" data-movie-id="recommendation-3">
           <img class="recommendationPoster" alt="Recommended movie poster" hidden />
           <div class="recommendationInfo">
@@ -202,7 +197,6 @@
             <button class="watchlistAddButton" type="button">Add to Watchlist</button>
           </div>
         </article>
-
         <article class="recommendationCard" data-movie-id="recommendation-4">
           <img class="recommendationPoster" alt="Recommended movie poster" hidden />
           <div class="recommendationInfo">
@@ -213,7 +207,6 @@
             <button class="watchlistAddButton" type="button">Add to Watchlist</button>
           </div>
         </article>
-
         <article class="recommendationCard" data-movie-id="recommendation-5">
           <img class="recommendationPoster" alt="Recommended movie poster" hidden />
           <div class="recommendationInfo">
@@ -224,7 +217,6 @@
             <button class="watchlistAddButton" type="button">Add to Watchlist</button>
           </div>
         </article>
-
         <article class="recommendationCard" data-movie-id="recommendation-6">
           <img class="recommendationPoster" alt="Recommended movie poster" hidden />
           <div class="recommendationInfo">
@@ -238,20 +230,19 @@
       </section>
     </main>
   </div>
-
+  <!-- The footer gives a shoutout to the team and shows the copyright line. -->
   <footer class="siteFooter">
     <p class="footerCredits">
       <strong>Credits:</strong>
       Samiha Chowdhury · Patrick Isky · Ibrahim Jamhour · Josean Carrasquillo ·
       Jake Torraca
     </p>
-
     <p class="footerCopyright">
       © 2026 Fresh Tomatoes · A fresh take on finding your next movie.
     </p>
   </footer>
-
+  <!-- Loads the app logic -->
   <script src="script.js"></script>
 </body>
 </html>
-
+```[cite: 1]

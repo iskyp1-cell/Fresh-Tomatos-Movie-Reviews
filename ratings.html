@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Your Ratings &amp; Reviews - Fresh Tomatoes</title>
+  <title>Your Ratings - Fresh Tomatoes</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="ratingsPage siteEntered">
@@ -13,39 +13,28 @@
         <img class="brandLogo" src="Tomato-Whole-Green-Clip-Art.png" alt="" />
         <p class="brandName">Fresh Tomatoes</p>
       </div>
-
       <a class="watchlistToggle backLink" href="main.html">
         <span aria-hidden="true">←</span>
         Back to Movies
       </a>
-
       <div class="headerActions">
         <span class="accountName" id="account-name"></span>
         <button class="watchlistToggle themeToggle" id="theme-toggle" type="button">
           <span aria-hidden="true">☀</span>
           <span class="themeToggleLabel">Light Mode</span>
         </button>
-        <a class="watchlistToggle" id="watchlist-toggle" href="watchlist.html">
-          <span aria-hidden="true">♡</span>
-          Watchlist
-        </a>
         <button class="watchlistToggle" id="logout-button" type="button">
           <span id="logout-icon" aria-hidden="true">↗</span>
           <span id="logout-label">Sign out</span>
         </button>
       </div>
     </header>
-
-    <main>
-      <!-- Ibrahim Jamhour: Ratings and reviews page. -->
-      <section class="watchlistPanel" id="ratings-panel" aria-label="Your movie ratings">
-        <h2>Your Ratings &amp; Reviews</h2>
-        <p id="ratings-status" role="status">You haven't rated any movies yet.</p>
-        <ul id="ratings-items"></ul>
-      </section>
-    </main>
+    <section class="watchlistPanel" id="ratings-panel" aria-label="Your movie ratings">
+      <h2>Your Ratings</h2>
+      <p id="ratings-status" role="status">You haven't rated any movies yet.</p>
+      <ul id="ratings-items"></ul>
+    </section>
   </div>
-
   <footer class="siteFooter">
     <p class="footerCredits">
       <strong>Credits:</strong>
@@ -56,7 +45,7 @@
       © 2026 Fresh Tomatoes · A fresh take on finding your next movie.
     </p>
   </footer>
-
   <script src="script.js"></script>
 </body>
 </html>
+

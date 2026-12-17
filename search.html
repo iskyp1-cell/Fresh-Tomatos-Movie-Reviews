@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Search - Fresh Tomatoes</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="searchPage siteEntered">
+  <div class="pageLayout">
+    <header class="topBar">
+      <div class="brandIdentity">
+        <img class="brandLogo" src="Tomato-Whole-Green-Clip-Art.png" alt="" />
+        <p class="brandName">Fresh Tomatoes</p>
+      </div>
+
+      <form class="movieSearchForm" id="movie-search-form" role="search">
+        <input
+          class="movieSearch"
+          id="movie-search"
+          type="search"
+          placeholder="Search movies..."
+          aria-label="Search movies"
+        />
+      </form>
+
+      <div class="headerActions">
+        <span class="accountName" id="account-name"></span>
+        <button class="watchlistToggle themeToggle" id="theme-toggle" type="button">
+          <span aria-hidden="true">&#9728;</span>
+          <span class="themeToggleLabel">Light Mode</span>
+        </button>
+        <a class="watchlistToggle" id="ratings-toggle" href="ratings.html">
+          <span aria-hidden="true">&#9733;</span>
+          Ratings
+        </a>
+        <a class="watchlistToggle" id="watchlist-toggle" href="watchlist.html">
+          <span aria-hidden="true">&#9825;</span>
+          Watchlist
+          <span class="watchlistCount" id="watchlist-count">0</span>
+        </a>
+        <button class="watchlistToggle" id="logout-button" type="button">
+          <span id="logout-icon" aria-hidden="true">&#8599;</span>
+          <span id="logout-label">Sign out</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="mainContent">
+      <div class="searchResultsGrid" id="api-results"></div>
+      <p class="searchStatus" id="search-status" role="status"></p>
+    </main>
+  </div>
+
+  <footer class="siteFooter">
+    <p class="footerCredits">
+      <strong>Credits:</strong>
+      Samiha Chowdhury · Patrick Isky · Ibrahim Jamhour · Josean Carrasquillo ·
+      Jake Torraca
+    </p>
+    <p class="footerCopyright">
+      © 2026 Fresh Tomatoes · A fresh take on finding your next movie.
+    </p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

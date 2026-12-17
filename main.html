@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresh Tomatoes</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Samiha Chowdhury: Splash page. -->
+  <section class="splashScreen" aria-labelledby="splash-title">
+    <section class="splashCard">
+      <img
+        class="splashLogo"
+        src="Tomato-Whole-Green-Clip-Art.png"
+        alt="Fresh Tomatoes logo"
+      />
+      <p class="splashEyebrow">A fresh take on finding your next movie</p>
+      <h1 id="splash-title">Fresh Tomatoes</h1>
+      <p class="splashDescription">
+        Discover movies, explore recommendations, and keep track of what you
+        want to watch next.
+      </p>
+      <form class="authForm" id="auth-form">
+        <label for="auth-username">Username</label>
+        <input
+          id="auth-username"
+          name="username"
+          type="text"
+          autocomplete="username"
+          minlength="3"
+          maxlength="32"
+          required
+        />
+        <label for="auth-password">Password</label>
+        <div class="passwordField">
+          <input
+            id="auth-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            minlength="8"
+            required
+          />
+          <button
+            class="passwordToggle"
+            id="password-toggle"
+            type="button"
+            aria-label="Show password"
+            aria-pressed="false"
+          >Show</button>
+        </div>
+        <div class="authActions">
+          <button class="splashButton" id="auth-submit" type="submit">Sign in</button>
+          <button class="authModeButton" id="auth-mode-toggle" type="button">
+            Create account
+          </button>
+        </div>
+        <button class="guestButton" id="guest-entry" type="button">
+          Continue as guest
+        </button>
+        <p class="guestNote">
+          Guest watchlists and ratings are temporary and will be cleared when you leave.
+        </p>
+        <p class="authNote">
+          Your account and movie data stay in this browser, and you’ll remain
+          signed in until you sign out. This is not secure authentication;
+          anyone with access to this browser profile may access its data.
+        </p>
+        <p class="authStatus" id="auth-status" role="status"></p>
+      </form>
+    </section>
+  </section>
+
+  <div class="pageLayout">
+    <header class="topBar">
+      <div class="brandIdentity">
+        <img class="brandLogo" src="Tomato-Whole-Green-Clip-Art.png" alt="" />
+        <p class="brandName">Fresh Tomatoes</p>
+      </div>
+
+      <form class="movieSearchForm" id="movie-search-form" action="search-results.html" method="get">
+        <input
+          class="movieSearch"
+          id="movie-search"
+          name="q"
+          type="search"
+          placeholder="Search movies..."
+          aria-label="Search movies"
+          required
+        />
+        <button class="movieSearchButton" type="submit">Search</button>
+      </form>
+
+      <div class="headerActions">
+        <span class="accountName" id="account-name"></span>
+        <button class="watchlistToggle themeToggle" id="theme-toggle" type="button">
+          <span aria-hidden="true">☀</span>
+          <span class="themeToggleLabel">Light Mode</span>
+        </button>
+        <a class="watchlistToggle" id="ratings-toggle" href="ratings.html">
+          <span aria-hidden="true">★</span>
+          Ratings
+        </a>
+        <a class="watchlistToggle" id="watchlist-toggle" href="watchlist.html">
+          <span aria-hidden="true">♡</span>
+          Watchlist
+          <span class="watchlistCount" id="watchlist-count">0</span>
+        </a>
+        <button class="watchlistToggle" id="logout-button" type="button">
+          <span id="logout-icon" aria-hidden="true">↗</span>
+          <span id="logout-label">Sign out</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="mainContent">
+      <div class="moviePanel">
+        <div class="movieCarousel" role="region" aria-label="Featured movie carousel">
+          <button
+            class="carouselButton previousButton"
+            type="button"
+            aria-label="Previous movie"
+            disabled
+          >‹</button>
+
+          <div
+            class="movieCarouselTrack"
+            id="movie-carousel-track"
+            tabindex="0"
+          ></div>
+
+          <button
+            class="carouselButton nextButton"
+            type="button"
+            aria-label="Next movie"
+            disabled
+          >›</button>
+        </div>
+
+        <article class="movieCard" data-movie-id="featuredMovie">
+          <img class="moviePoster" alt="Selected movie poster" hidden />
+          <div class="movieInfo">
+            <h2 class="movieTitle"></h2>
+            <p class="movieMetadata">
+              <strong>Genre:</strong>
+              <span id="movie-genre">Unavailable</span>
+              <span aria-hidden="true"> | </span>
+              <strong>Duration:</strong>
+              <span id="movie-runtime">Unavailable</span>
+            </p>
+            <details class="movieDescription">
+              <summary>About This Movie</summary>
+              <p id="movie-description">Description unavailable.</p>
+            </details>
+            <button class="watchlistAddButton" type="button">
+              Add to Watchlist
+            </button>
+          </div>
+        </article>
+
+        <p class="searchStatus" id="search-status" role="status"></p>
+      </div>
+
+      <section class="recommendationPanel">
+        <h2>You May Also Enjoy:</h2>
+
+        <article class="recommendationCard" data-movie-id="recommendation-1">
+          <img class="recommendationPoster" alt="Recommended movie poster" hidden />
+          <div class="recommendationInfo">
+            <p class="recommendationTitle">Recommended movie 1</p>
+            <ul class="genreList" aria-label="Genres">
+              <li class="genreTag">Loading genres...</li>
+            </ul>
+            <button class="watchlistAddButton" type="button">Add to Watchlist</button>
+          </div>
+        </article>
+
+        <article class="recommendationCard" data-movie-id="recommendation-2">
+          <img class="recommendationPoster" alt="Recommended movie poster" hidden />
+          <div class="recommendationInfo">
+            <p class="recommendationTitle">Recommended movie 2</p>
+            <ul class="genreList" aria-label="Genres">
+              <li class="genreTag">Loading genres...</li>
+            </ul>
+            <button class="watchlistAddButton" type="button">Add to Watchlist</button>
+          </div>
+        </article>
+
+        <article class="recommendationCard" data-movie-id="recommendation-3">
+          <img class="recommendationPoster" alt="Recommended movie poster" hidden />
+          <div class="recommendationInfo">
+            <p class="recommendationTitle">Recommended movie 3</p>
+            <ul class="genreList" aria-label="Genres">
+              <li class="genreTag">Loading genres...</li>
+            </ul>
+            <button class="watchlistAddButton" type="button">Add to Watchlist</button>
+          </div>
+        </article>
+
+        <article class="recommendationCard" data-movie-id="recommendation-4">
+          <img class="recommendationPoster" alt="Recommended movie poster" hidden />
+          <div class="recommendationInfo">
+            <p class="recommendationTitle">Recommended movie 4</p>
+            <ul class="genreList" aria-label="Genres">
+              <li class="genreTag">Loading genres...</li>
+            </ul>
+            <button class="watchlistAddButton" type="button">Add to Watchlist</button>
+          </div>
+        </article>
+
+        <article class="recommendationCard" data-movie-id="recommendation-5">
+          <img class="recommendationPoster" alt="Recommended movie poster" hidden />
+          <div class="recommendationInfo">
+            <p class="recommendationTitle">Recommended movie 5</p>
+            <ul class="genreList" aria-label="Genres">
+              <li class="genreTag">Loading genres...</li>
+            </ul>
+            <button class="watchlistAddButton" type="button">Add to Watchlist</button>
+          </div>
+        </article>
+
+        <article class="recommendationCard" data-movie-id="recommendation-6">
+          <img class="recommendationPoster" alt="Recommended movie poster" hidden />
+          <div class="recommendationInfo">
+            <p class="recommendationTitle">Recommended movie 6</p>
+            <ul class="genreList" aria-label="Genres">
+              <li class="genreTag">Loading genres...</li>
+            </ul>
+            <button class="watchlistAddButton" type="button">Add to Watchlist</button>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <footer class="siteFooter">
+    <p class="footerCredits">
+      <strong>Credits:</strong>
+      Samiha Chowdhury · Patrick Isky · Ibrahim Jamhour · Josean Carrasquillo ·
+      Jake Torraca
+    </p>
+    <p class="footerCopyright">
+      © 2026 Fresh Tomatoes · A fresh take on finding your next movie.
+    </p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -264,8 +264,7 @@ body.siteEntered .splashScreen {
 }
 
 #theme-toggle,
-#ratings-toggle,
-.ratingsPage #logout-button {
+#ratings-toggle {
   grid-row: 2;
 }
 
@@ -290,10 +289,6 @@ body.siteEntered .splashScreen {
   transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
 }
 
-a.watchlistToggle {
-  text-decoration: none;
-}
-
 .watchlistToggle:hover,
 .watchlistToggle[aria-expanded="true"] {
   border-color: #48b58a;
@@ -316,10 +311,6 @@ a.watchlistToggle {
   border-radius: 999px;
   background: #168668;
   font-size: 0.8rem;
-}
-
-.backLink {
-  justify-self: center;
 }
 
 .watchlistPanel {
@@ -351,81 +342,12 @@ a.watchlistToggle {
 
 .watchlistPanel li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  padding: 8px 10px;
-  border-radius: 4px;
-  background: #0b3427;
-}
-
-.ratingsPage #ratings-items li,
-.watchlistPage #watchlist-items li {
-  grid-template-columns: 90px minmax(0, 1fr) auto;
+  grid-template-columns: clamp(96px, 11vw, 140px) minmax(0, 1fr) auto;
   align-items: start;
-}
-
-.ratedMoviePoster,
-.watchlistedMoviePoster {
-  width: 84px;
-  height: 126px;
-  object-fit: cover;
-  background: #06110c;
-  border-radius: 4px;
-}
-
-.ratedMovieDetails,
-.watchlistedMovieDetails {
-  min-width: 0;
-}
-
-.ratedMovieTitle,
-.watchlistedMovieTitle {
-  margin: 0 0 5px;
-  font-size: 1.1rem;
-}
-
-.ratedMovieScore {
-  margin: 0 0 8px;
-  color: #f2c94c;
-  font-weight: 650;
-}
-
-.watchlistedMovieState {
-  margin: 0 0 8px;
-  color: #b8c9c0;
-  font-weight: 650;
-}
-
-.ratedMovieDescription,
-.watchlistedMovieDescription {
-  margin: 0;
-  color: #b8c9c0;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.ratingsPage #ratings-items [data-remove-rating],
-.watchlistPage #watchlist-items [data-toggle-watched],
-.watchlistPage #watchlist-items [data-remove-movie] {
-  justify-self: end;
-  align-self: start;
-}
-
-.ratedMovieReview {
-  margin: 10px 0 0;
-  padding-top: 8px;
-  border-top: 1px solid #16866880;
-  color: #d7e8df;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.watchlistedMovieActions {
-  display: grid;
-  justify-items: end;
-  gap: 8px;
+  gap: 14px;
+  padding: 10px;
+  border-radius: 6px;
+  background: #0b3427;
 }
 
 .watchlistPanel li > span {
@@ -433,7 +355,8 @@ a.watchlistToggle {
   overflow-wrap: anywhere;
 }
 
-.watchlistPanel li > [data-toggle-watched] {
+.watchlistPanel li > [data-toggle-watched],
+#ratings-items li > span:nth-child(2) {
   justify-self: center;
   text-align: center;
   white-space: nowrap;
@@ -442,6 +365,42 @@ a.watchlistToggle {
 .watchlistPanel li > [data-remove-movie],
 .watchlistPanel li > [data-remove-rating] {
   justify-self: end;
+}
+
+.watchlistedMoviePoster,
+.ratedMoviePoster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.watchlistedMovieDetails,
+.ratedMovieDetails {
+  min-width: 0;
+}
+
+.watchlistedMovieTitle,
+.ratedMovieTitle {
+  margin: 0 0 5px;
+  font-size: 1rem;
+}
+
+.watchlistedMovieState,
+.watchlistedMovieDescription,
+.ratedMovieScore,
+.ratedMovieDescription,
+.ratedMovieReview {
+  margin: 0 0 5px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.watchlistedMovieActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
 .watchlistAddButton {
@@ -504,47 +463,62 @@ a.watchlistToggle {
   cursor: not-allowed;
 }
 
-.reviewToggleButton {
-  display: block;
-  margin-top: 6px;
-  padding: 7px 11px;
-  border: 1px solid #168668;
-  border-radius: 5px;
-  background: #087a51;
-  color: #f0f7f3;
-  font: inherit;
-  font-size: 0.9rem;
+.reviewToggleButton,
+.reviewFormButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border: 1px solid #2c795d;
+  border-radius: 999px;
+  background: #17241e;
+  color: #d5e6d3;
   cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
-.reviewToggleButton:hover {
-  background: #168668;
+.reviewToggleButton {
+  margin-top: 8px;
+}
+
+.reviewToggleButton:hover,
+.reviewFormButton:hover {
+  border-color: #48ad80;
+  background: #087a51;
+  color: #f0f7f3;
 }
 
 .reviewForm {
   display: grid;
-  width: min(100%, 520px);
-  gap: 8px;
+  gap: 10px;
   margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #2c795d;
+  border-radius: 8px;
+  background: #10251a;
 }
 
 .reviewForm label {
   display: grid;
   gap: 6px;
-  color: #d7e8df;
-  font-weight: 650;
+  color: #d5e6d3;
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .reviewInput {
   width: 100%;
-  min-height: 110px;
-  padding: 10px;
-  border: 1px solid #168668;
+  min-height: 92px;
+  padding: 9px 10px;
+  border: 1px solid #4a8069;
   border-radius: 6px;
-  background: #10251a;
+  background: #17241e;
   color: #f0f7f3;
   font: inherit;
-  font-weight: 400;
+  line-height: 1.5;
   resize: vertical;
 }
 
@@ -554,27 +528,15 @@ a.watchlistToggle {
   gap: 8px;
 }
 
-.reviewFormButton {
-  padding: 6px 10px;
-  border: 1px solid #2c795d;
-  border-radius: 5px;
-  background: transparent;
-  color: #c3e2d4;
-  font: inherit;
-  cursor: pointer;
-}
-
 .reviewSaveButton {
-  border-color: #168668;
   background: #087a51;
   color: #f0f7f3;
 }
 
 .reviewStatus {
-  min-height: 1.3em;
-  margin: 5px 0 0;
+  margin: 8px 0 0;
   color: #b8c9c0;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 
 .watchlistRemoveButton {
@@ -593,12 +555,8 @@ a.watchlistToggle {
 .authForm input:focus-visible,
 .passwordToggle:focus-visible,
 .watchlistToggle:focus-visible,
-.movieSearchButton:focus-visible,
 .watchlistAddButton:focus-visible,
 .ratingClearButton:focus-visible,
-.reviewToggleButton:focus-visible,
-.reviewFormButton:focus-visible,
-.reviewInput:focus-visible,
 .watchlistRemoveButton:focus-visible,
 .movieCarouselTrack:focus-visible {
   outline: 2px solid #f2c94c;
@@ -611,20 +569,17 @@ a.watchlistToggle {
 }
 
 .movieSearchForm {
-  display: flex;
   width: 100%;
   max-width: 560px;
-  align-items: center;
   justify-self: center;
-  gap: 8px;
 }
 
 .movieSearch {
   width: 100%;
-  max-width: none;
+  max-width: 560px;
   min-width: 0;
-  flex: 1;
   height: 56px;
+  justify-self: center;
   padding: 0 20px;
   border: 3px solid #168668;
   border-radius: 6px;
@@ -632,25 +587,6 @@ a.watchlistToggle {
   color: #f0f7f3;
   font: inherit;
   font-size: clamp(1.1rem, 2.5vw, 1.5rem);
-}
-
-.movieSearchButton {
-  min-height: 56px;
-  padding: 0 14px;
-  border: 2px solid #168668;
-  border-radius: 6px;
-  background: #087a51;
-  color: #f0f7f3;
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
-}
-
-.movieSearchButton:hover {
-  border-color: #48b58a;
-  background: #168668;
-  transform: translateY(-1px);
 }
 
 .movieSearch::placeholder {
@@ -687,29 +623,6 @@ a.watchlistToggle {
   gap: 24px;
   padding: 24px 18px;
   border-bottom: 1px solid #16866866;
-}
-
-.searchPageContent {
-  min-height: calc(100vh - 190px);
-  padding: 24px 18px;
-}
-
-.searchResultsPanel h1 {
-  margin: 0;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #168668;
-  color: #f0f7f3;
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
-  text-align: center;
-}
-
-.searchResultsPage .backLink {
-  display: inline-flex;
-  margin-bottom: 20px;
-}
-
-.searchResultsPanel .searchStatus {
-  margin-top: 16px;
 }
 
 .moviePanel,
@@ -776,6 +689,8 @@ a.watchlistToggle {
   border-radius: 6px;
   opacity: 0.62;
   transition: opacity 0.2s, transform 0.2s, border-color 0.2s;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .carouselPoster.isSelected {
@@ -956,6 +871,13 @@ a.watchlistToggle {
   color: #f2c94c;
 }
 
+.ratingControl button.isHalf {
+  background: linear-gradient(to right, #f2c94c 50%, #168668 50%);
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
+}
+
 .ratingControl button.isHovered,
 .ratingControl button:hover {
   filter: brightness(1.15);
@@ -1077,7 +999,7 @@ a.watchlistToggle {
     justify-content: center;
   }
 
-  .movieSearchForm {
+  .movieSearch {
     width: min(100%, 560px);
   }
 
@@ -1108,27 +1030,17 @@ a.watchlistToggle {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ratingsPage #ratings-items li,
-  .watchlistPage #watchlist-items li {
-    grid-template-columns: 72px minmax(0, 1fr);
+  .watchlistPanel li {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .ratedMoviePoster,
-  .watchlistedMoviePoster {
-    width: 66px;
-    height: 99px;
-  }
-
-  .ratingsPage #ratings-items [data-remove-rating],
-  .watchlistPage #watchlist-items [data-toggle-watched],
-  .watchlistPage #watchlist-items [data-remove-movie] {
-    grid-column: 2;
-    justify-self: start;
+  .watchlistedMoviePoster,
+  .ratedMoviePoster {
+    max-width: 140px;
   }
 
   .watchlistedMovieActions {
-    grid-column: 2;
-    justify-items: start;
+    justify-content: flex-start;
   }
 
   .movieCarousel {
@@ -1220,8 +1132,6 @@ body.light-mode .accountName {
 
 body.light-mode .watchlistToggle,
 body.light-mode .movieSearch,
-body.light-mode .movieSearchButton,
-body.light-mode .reviewInput,
 body.light-mode .watchlistPanel,
 body.light-mode .genreTag {
   background: #edf3e5;
@@ -1231,17 +1141,10 @@ body.light-mode .genreTag {
 
 body.light-mode .watchlistToggle:hover,
 body.light-mode .watchlistToggle[aria-expanded="true"],
-body.light-mode .movieSearchButton:hover,
-body.light-mode .watchlistAddButton,
-body.light-mode .reviewToggleButton,
-body.light-mode .reviewSaveButton {
+body.light-mode .watchlistAddButton {
   background: #5f8462;
   border-color: #567857;
   color: #fffdf8;
-}
-
-body.light-mode .searchResultsPanel h1 {
-  color: #3d4d38;
 }
 
 body.light-mode .carouselButton {
@@ -1265,16 +1168,8 @@ body.light-mode .movieMetadata,
 body.light-mode .movieDescription p,
 body.light-mode .searchResultRuntime,
 body.light-mode .searchResultPlot,
-body.light-mode .reviewForm label,
-body.light-mode .reviewStatus,
-body.light-mode .ratedMovieReview,
 body.light-mode .footerPlaceholders {
   color: #667361;
-}
-
-body.light-mode .reviewFormButton {
-  border-color: #9eb38a;
-  color: #58704e;
 }
 
 body.light-mode .watchlistPanel li {
@@ -1309,6 +1204,37 @@ body.light-mode .ratingClearButton:hover:not(:disabled) {
 body.light-mode .ratingClearButton:disabled {
   background: #f4f3eb;
   color: #9da493;
+}
+
+body.light-mode .reviewToggleButton,
+body.light-mode .reviewFormButton {
+  background: #edf3e5;
+  border-color: #91a67e;
+  color: #365039;
+}
+
+body.light-mode .reviewToggleButton:hover,
+body.light-mode .reviewFormButton:hover,
+body.light-mode .reviewSaveButton {
+  background: #5f8462;
+  border-color: #567857;
+  color: #fffdf8;
+}
+
+body.light-mode .reviewForm {
+  background: #dce8cf;
+  border-color: #91a67e;
+}
+
+body.light-mode .reviewForm label,
+body.light-mode .reviewStatus {
+  color: #52644b;
+}
+
+body.light-mode .reviewInput {
+  background: #f4f7ef;
+  border-color: #91a67e;
+  color: #365039;
 }
 
 body.light-mode .movieSearch::placeholder {
@@ -1385,6 +1311,13 @@ body.light-mode .ratingControl button.isFilled {
   color: #c49a48;
 }
 
+body.light-mode .ratingControl button.isHalf {
+  background: linear-gradient(to right, #c49a48 50%, #7d9070 50%);
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
+}
+
 body.light-mode .siteFooter {
   color: #667361;
 }
@@ -1398,9 +1331,21 @@ body.light-mode .watchlistRemoveButton:hover {
 }
 
 body.light-mode .watchlistToggle:focus-visible,
-body.light-mode .movieSearchButton:focus-visible,
 body.light-mode .watchlistAddButton:focus-visible,
 body.light-mode .ratingClearButton:focus-visible,
 body.light-mode .watchlistRemoveButton:focus-visible {
   outline-color: #a37e3b;
 }
+
+a.watchlistToggle {
+  text-decoration: none;
+}
+
+.backLink {
+  justify-self: center;
+}
+
+.ratingsPage #logout-button {
+  grid-row: 2;
+}
+

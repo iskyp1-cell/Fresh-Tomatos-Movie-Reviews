@@ -25,10 +25,6 @@
           <span aria-hidden="true">☀</span>
           <span class="themeToggleLabel">Light Mode</span>
         </button>
-        <a class="watchlistToggle" id="ratings-toggle" href="ratings.html">
-          <span aria-hidden="true">★</span>
-          Ratings
-        </a>
         <button class="watchlistToggle" id="logout-button" type="button">
           <span id="logout-icon" aria-hidden="true">↗</span>
           <span id="logout-label">Sign out</span>
@@ -36,14 +32,11 @@
       </div>
     </header>
 
-    <main>
-      <!-- Ibrahim Jamhour: Watchlist page. -->
-      <section class="watchlistPanel" aria-label="Your watchlist">
-        <h2>Your Watchlist</h2>
-        <p id="watchlist-status" role="status">No movies saved yet.</p>
-        <ul id="watchlist-items"></ul>
-      </section>
-    </main>
+    <section class="watchlistPanel" id="watchlist-panel" aria-label="Your movie watchlist">
+      <h2>Your Watchlist</h2>
+      <p id="watchlist-status" role="status">No movies saved yet.</p>
+      <ul id="watchlist-items"></ul>
+    </section>
   </div>
 
   <footer class="siteFooter">

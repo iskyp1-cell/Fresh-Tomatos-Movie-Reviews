@@ -45,10 +45,12 @@ const WATCHLIST_KEY = "movie-watchlist";
 const RATINGS_KEY = "movie-ratings";
 const ACCOUNTS_KEY = "fresh-tomatoes-accounts";
 const SESSION_KEY = "fresh-tomatoes-session";
+const ACCOUNT_DATA_KEY = "fresh-tomatoes-account-data";
 const THEME_KEY = "fresh-tomatoes-theme";
 const GUEST_SESSION_KEY = "fresh-tomatoes-guest-session";
 const GUEST_WATCHLIST_KEY = "fresh-tomatoes-guest-watchlist";
 const GUEST_RATINGS_KEY = "fresh-tomatoes-guest-ratings";
+const CROSS_PAGE_STORAGE_PREFIX = "fresh-tomatoes-cross-page:";
 const PASSWORD_ITERATIONS = 310000;
 const DISCOVERY_TERMS = [
   "star", "love", "night", "world", "life", "man",
@@ -69,23 +71,68 @@ const watchlistDetailsRequested = new Set();
 const ratingsDetailsRequested = new Set();
 const movieDetailsById = {};
 
-/* Patrick Isky: Loads saved data from localStorage, using the fallback if needed. */
-function load(key, fallback) {
+function readCrossPageState() {
   try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+    const stored = window.name;
+    if (!stored.startsWith(CROSS_PAGE_STORAGE_PREFIX)) return {};
+    const state = JSON.parse(stored.slice(CROSS_PAGE_STORAGE_PREFIX.length));
+    return isPlainObject(state) ? state : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeCrossPageState(state) {
+  try {
+    window.name = `${CROSS_PAGE_STORAGE_PREFIX}${JSON.stringify(state)}`;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/* Patrick Isky: Loads saved data from shared page storage, using localStorage as a fallback. */
+function load(key, fallback) {
+  const crossPageState = readCrossPageState();
+  if (Object.prototype.hasOwnProperty.call(crossPageState, key)) {
+    return crossPageState[key];
+  }
+
+  try {
+    const savedValue = localStorage.getItem(key);
+    if (savedValue === null) return fallback;
+    const parsedValue = JSON.parse(savedValue);
+    crossPageState[key] = parsedValue;
+    writeCrossPageState(crossPageState);
+    return parsedValue ?? fallback;
   } catch {
     return fallback;
   }
 }
 
-/* Patrick Isky: Saves a value to localStorage and reports whether it worked. */
+/* Patrick Isky: Saves data to localStorage and carries it across HTML files in this tab. */
 function save(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-    return true;
   } catch {
-    return false;
+    // The tab bridge still allows account data to move between file:// pages.
   }
+
+  const crossPageState = readCrossPageState();
+  crossPageState[key] = value;
+  return writeCrossPageState(crossPageState);
+}
+
+function remove(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // The tab bridge still needs to clear the session.
+  }
+
+  const crossPageState = readCrossPageState();
+  delete crossPageState[key];
+  return writeCrossPageState(crossPageState);
 }
 
 function showStorageError(message) {
@@ -158,8 +205,47 @@ function profileRatingsKey(usernameKey) {
   return `${RATINGS_KEY}:${encodeURIComponent(usernameKey)}`;
 }
 
+function loadAccountData(usernameKey) {
+  const accountData = load(ACCOUNT_DATA_KEY, {});
+  const savedData = isPlainObject(accountData) &&
+    Object.prototype.hasOwnProperty.call(accountData, usernameKey)
+    ? accountData[usernameKey]
+    : null;
+  if (isPlainObject(savedData)) {
+    return {
+      watchlist: Array.isArray(savedData.watchlist) ? savedData.watchlist : [],
+      ratings: isPlainObject(savedData.ratings) ? savedData.ratings : {},
+    };
+  }
+
+  const legacyWatchlist = load(profileWatchlistKey(usernameKey), []);
+  const legacyRatings = load(profileRatingsKey(usernameKey), {});
+  return {
+    watchlist: Array.isArray(legacyWatchlist) ? legacyWatchlist : [],
+    ratings: isPlainObject(legacyRatings) ? legacyRatings : {},
+  };
+}
+
+function saveAccountData(usernameKey, data) {
+  const accountData = load(ACCOUNT_DATA_KEY, {});
+  const nextAccountData = isPlainObject(accountData)
+    ? Object.assign(Object.create(null), accountData)
+    : Object.create(null);
+  nextAccountData[usernameKey] = {
+    watchlist: Array.isArray(data.watchlist) ? data.watchlist : [],
+    ratings: isPlainObject(data.ratings) ? data.ratings : {},
+  };
+  return save(ACCOUNT_DATA_KEY, nextAccountData);
+}
+
 function saveProfileWatchlist() {
-  if (activeAccount && !save(profileWatchlistKey(activeAccount.usernameKey), watchlist)) {
+  if (
+    activeAccount &&
+    (
+      !saveAccountData(activeAccount.usernameKey, { watchlist, ratings }) ||
+      !save(profileWatchlistKey(activeAccount.usernameKey), watchlist)
+    )
+  ) {
     showStorageError("Could not save your watchlist in browser storage.");
   } else if (guestMode) {
     saveGuestData();
@@ -168,7 +254,10 @@ function saveProfileWatchlist() {
 
 function saveProfileRatings() {
   if (activeAccount) {
-    if (save(profileRatingsKey(activeAccount.usernameKey), ratings)) return true;
+    if (
+      saveAccountData(activeAccount.usernameKey, { watchlist, ratings }) &&
+      save(profileRatingsKey(activeAccount.usernameKey), ratings)
+    ) return true;
     showStorageError("Could not save your ratings in browser storage.");
     return false;
   }
@@ -258,16 +347,16 @@ function enterMovieApp(displayName) {
   });
   renderWatchlist();
   document.body.classList.add("siteEntered");
+  syncSessionLinks();
   loadRandomHomeMovies();
 }
 
 function activateAccount(account) {
   activeAccount = account;
   guestMode = false;
-  const savedWatchlist = load(profileWatchlistKey(account.usernameKey), []);
-  const savedRatings = load(profileRatingsKey(account.usernameKey), {});
-  watchlist = Array.isArray(savedWatchlist) ? savedWatchlist : [];
-  ratings = isPlainObject(savedRatings) ? savedRatings : {};
+  const savedData = loadAccountData(account.usernameKey);
+  watchlist = savedData.watchlist;
+  ratings = savedData.ratings;
   enterMovieApp(`Signed in as ${account.username}`);
 }
 
@@ -327,6 +416,10 @@ authForm?.addEventListener("submit", async (event) => {
         : {};
 
       if (
+        !saveAccountData(usernameKey, {
+          watchlist: initialWatchlist,
+          ratings: initialRatings,
+        }) ||
         !save(profileWatchlistKey(usernameKey), initialWatchlist) ||
         !save(profileRatingsKey(usernameKey), initialRatings)
       ) {
@@ -371,9 +464,7 @@ logoutButton.addEventListener("click", () => {
   if (wasGuest) {
     clearGuestData();
   } else {
-    try {
-      localStorage.removeItem(SESSION_KEY);
-    } catch {
+    if (!remove(SESSION_KEY)) {
       showStorageError("Could not sign out because browser storage is unavailable.");
       return;
     }
@@ -1380,19 +1471,36 @@ function showSignedInPageState(displayName) {
   accountName.textContent = displayName;
   logoutIcon.textContent = guestMode ? "\u21AA" : "\u2197";
   logoutLabel.textContent = guestMode ? "Sign in" : "Sign out";
+  syncSessionLinks();
+}
+
+function syncSessionLinks() {
+  const sessionUsernameKey = activeAccount
+    ? activeAccount.usernameKey
+    : new URLSearchParams(window.location.search).get("session");
+  if (!sessionUsernameKey) return;
+
+  $$("a[href]").forEach((link) => {
+    const href = new URL(link.getAttribute("href"), window.location.href);
+    if (!["main.html", "watchlist.html", "ratings.html", "search.html"].includes(
+      href.pathname.split("/").pop(),
+    )) return;
+    href.searchParams.set("session", sessionUsernameKey);
+    link.href = href.href;
+  });
 }
 
 function initializePage() {
-  const savedUsernameKey = load(SESSION_KEY, null);
+  const queryUsernameKey = new URLSearchParams(window.location.search).get("session");
+  const savedUsernameKey = queryUsernameKey || load(SESSION_KEY, null);
   const savedAccount = getAccounts().find((account) => account.usernameKey === savedUsernameKey);
   const guestData = savedAccount ? null : loadGuestData();
 
   if (savedAccount) {
     activeAccount = savedAccount;
-    const savedWatchlist = load(profileWatchlistKey(savedAccount.usernameKey), []);
-    const savedRatings = load(profileRatingsKey(savedAccount.usernameKey), {});
-    watchlist = Array.isArray(savedWatchlist) ? savedWatchlist : [];
-    ratings = isPlainObject(savedRatings) ? savedRatings : {};
+    const savedData = loadAccountData(savedAccount.usernameKey);
+    watchlist = savedData.watchlist;
+    ratings = savedData.ratings;
 
     if (searchPage) {
       showSignedInPageState(`Signed in as ${savedAccount.username}`);

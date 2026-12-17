@@ -2,6 +2,7 @@ const $ = (selector, parent = document) => parent.querySelector(selector);
 const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
 
 const searchInput = $("#movie-search");
+const movieSearchForm = $("#movie-search-form");
 const searchStatus = $("#search-status");
 const searchResults = $("#api-results");
 /* Patrick Isky: Local account login and guest access. */
@@ -1316,6 +1317,19 @@ async function runMovieSearch(term) {
     searchStatus.textContent = "Could not search movies. Please try again.";
   }
 }
+
+movieSearchForm?.addEventListener("submit", (event) => {
+  if (!searchResultsPage) return;
+
+  event.preventDefault();
+  const query = searchInput.value.trim();
+  if (!query) return;
+
+  const url = new URL(window.location.href);
+  url.searchParams.set("q", query);
+  window.history.replaceState(null, "", url);
+  runMovieSearch(query);
+});
 
 function showSignedInPageState(displayName) {
   accountName.textContent = displayName;

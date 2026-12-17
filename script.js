@@ -21,6 +21,7 @@ const accountName = $("#account-name");
 const movieGenre = $("#movie-genre");
 const movieRuntime = $("#movie-runtime");
 const movieDescription = $("#movie-description");
+const moviePanel = $(".moviePanel");
 const sidePanel = $(".recommendationPanel");
 const movieCarousel = $(".movieCarousel");
 const movieCarouselTrack = $("#movie-carousel-track");
@@ -28,7 +29,7 @@ const previousMovieButton = $(".previousButton");
 const nextMovieButton = $(".nextButton");
 const featuredMovie = $(".movieCard");
 const recommendationCards = $$(".recommendationCard");
-const homeCards = [featuredMovie, ...recommendationCards].filter(Boolean);
+const homeCards = [featuredMovie, ...recommendationCards];
 const watchlistCount = $("#watchlist-count");
 const watchlistItems = $("#watchlist-items");
 const watchlistStatus = $("#watchlist-status");
@@ -37,9 +38,9 @@ const ratingsStatus = $("#ratings-status");
 const themeToggle = $("#theme-toggle");
 const ratingsPage = document.body.classList.contains("ratingsPage");
 const watchlistPage = document.body.classList.contains("watchlistPage");
-const searchResultsPage = document.body.classList.contains("searchResultsPage");
+const searchPage = document.body.classList.contains("searchPage");
 
-const OMDB_API_KEY = "59681627";
+const OMDB_API_KEY = "215a539d";
 const WATCHLIST_KEY = "movie-watchlist";
 const RATINGS_KEY = "movie-ratings";
 const ACCOUNTS_KEY = "fresh-tomatoes-accounts";
@@ -54,6 +55,7 @@ const DISCOVERY_TERMS = [
   "last", "dark", "war", "time", "black", "house"
 ];
 
+let searchTimeout;
 let homeLoadVersion = 0;
 let reviewFormSequence = 0;
 let carouselMovies = [];
@@ -104,33 +106,11 @@ function hasPoster(movie) {
 }
 
 function cardTitle(card) {
-  return $(".movieTitle, .recommendationTitle", card)?.textContent.trim() || "";
-}
-
-function getCardPosterUrl(card, fallback = "") {
-  const details = movieDetailsById[card.dataset.movieId];
-  if (hasPoster(details)) return details.Poster;
-  const poster = $(".moviePoster, .recommendationPoster", card);
-  return poster && !poster.hidden ? poster.src : fallback;
-}
-
-function getCardPlot(card, fallback = "") {
-  const details = movieDetailsById[card.dataset.movieId];
-  return hasValue(details && details.Plot) ? details.Plot : fallback;
-}
-
-function mergeMovieDetails(entry, movieId, title) {
-  const details = movieDetailsById[movieId];
-  return {
-    ...entry,
-    title,
-    poster: hasPoster(details) ? details.Poster : entry.poster || "",
-    plot: hasValue(details && details.Plot) ? details.Plot : entry.plot || "",
-  };
+  return $(".movieTitle, .recommendationTitle", card).textContent.trim();
 }
 
 function isCurrentHomeLoad(loadVersion) {
-  return !(searchInput && searchInput.value.trim()) && loadVersion === homeLoadVersion;
+  return !searchInput.value.trim() && loadVersion === homeLoadVersion;
 }
 
 function loadGuestData() {
@@ -267,19 +247,15 @@ passwordToggle?.addEventListener("click", () => {
   setPasswordVisibility(authPassword.type === "password");
 });
 
-function rebuildHomeRatingControls() {
+function enterMovieApp(displayName) {
+  accountName.textContent = displayName;
+  logoutIcon.textContent = guestMode ? "\u21AA" : "\u2197";
+  logoutLabel.textContent = guestMode ? "Sign in" : "Sign out";
   $$(".movieInfo, .recommendationInfo").forEach((info) => {
     $$(".ratingControl, .ratingResult, .ratingClearButton, .reviewToggleButton, .reviewForm, .reviewStatus", info)
       .forEach((element) => element.remove());
     addRatingControls(info);
   });
-}
-
-function enterMovieApp(displayName) {
-  accountName.textContent = displayName;
-  logoutIcon.textContent = guestMode ? "↪" : "↗";
-  logoutLabel.textContent = guestMode ? "Sign in" : "Sign out";
-  rebuildHomeRatingControls();
   renderWatchlist();
   document.body.classList.add("siteEntered");
   loadRandomHomeMovies();
@@ -390,7 +366,7 @@ authForm?.addEventListener("submit", async (event) => {
   }
 });
 
-logoutButton?.addEventListener("click", () => {
+logoutButton.addEventListener("click", () => {
   const wasGuest = guestMode;
   if (wasGuest) {
     clearGuestData();
@@ -403,22 +379,23 @@ logoutButton?.addEventListener("click", () => {
     }
   }
 
-  if (ratingsPage || watchlistPage || searchResultsPage) {
+  if (ratingsPage || watchlistPage || searchPage) {
     window.location.href = "main.html";
     return;
   }
 
   activeAccount = null;
   guestMode = false;
+  clearTimeout(searchTimeout);
   homeLoadVersion++;
   watchlist = [];
   ratings = {};
-  if (searchInput) searchInput.value = "";
+  searchInput.value = "";
   searchResults?.replaceChildren();
   if (searchStatus) searchStatus.textContent = "";
-  if (movieCarousel) movieCarousel.hidden = false;
-  if (featuredMovie) featuredMovie.hidden = false;
-  if (sidePanel) sidePanel.hidden = false;
+  movieCarousel.hidden = false;
+  featuredMovie.hidden = false;
+  sidePanel.hidden = false;
   homeCards.forEach((card) => { card.hidden = false; });
   accountName.textContent = "";
   document.body.classList.remove("siteEntered");
@@ -435,13 +412,13 @@ function applyTheme(theme) {
   document.body.classList.toggle("light-mode", isLight);
   const label = $(".themeToggleLabel", themeToggle);
   const icon = $("span[aria-hidden='true']", themeToggle);
-  if (label) label.textContent = isLight ? "Dark Mode" : "Light Mode";
-  if (icon) icon.textContent = isLight ? "☾" : "☀";
+  label.textContent = isLight ? "Dark Mode" : "Light Mode";
+  icon.textContent = isLight ? "\u263E" : "\u2600";
 }
 
 applyTheme(load(THEME_KEY, "dark"));
 
-themeToggle?.addEventListener("click", () => {
+themeToggle.addEventListener("click", () => {
   const nextTheme = document.body.classList.contains("light-mode") ? "dark" : "light";
   applyTheme(nextTheme);
   save(THEME_KEY, nextTheme);
@@ -533,7 +510,6 @@ function renderWatchlist() {
 
   $$(".movieCard, .recommendationCard").forEach((card) => {
     const button = $(".watchlistAddButton", card);
-    if (!button) return;
     const saved = watchlist.some((movie) => movie.id === card.dataset.movieId);
     button.textContent = saved ? "Remove from Watchlist" : "Add to Watchlist";
     button.setAttribute("aria-pressed", String(saved));
@@ -564,12 +540,15 @@ async function loadWatchlistMovieDetails(id) {
     const savedMovie = watchlist.find((watchlistedMovie) => watchlistedMovie.id === id);
     if (!savedMovie) return;
 
-    if (data.Response === "True") {
-      savedMovie.title = hasValue(data.Title) ? data.Title : savedMovie.title;
-      savedMovie.poster = hasPoster(data) ? data.Poster : savedMovie.poster || "";
-      savedMovie.plot = hasValue(data.Plot) ? data.Plot : savedMovie.plot || "";
-      saveProfileWatchlist();
+    if (data.Response !== "True") {
+      updateWatchlistItem(id);
+      return;
     }
+
+    savedMovie.title = hasValue(data.Title) ? data.Title : savedMovie.title;
+    savedMovie.poster = hasPoster(data) ? data.Poster : savedMovie.poster || "";
+    savedMovie.plot = hasValue(data.Plot) ? data.Plot : savedMovie.plot || "";
+    saveProfileWatchlist();
     updateWatchlistItem(id);
   } catch {
     updateWatchlistItem(id);
@@ -606,7 +585,7 @@ function renderRatings() {
     title.textContent = movieTitle;
     score.className = "ratedMovieScore";
     score.textContent = ratingValue
-      ? `${"★".repeat(ratingValue)} ${ratingValue}/5`
+      ? `${"\u2605".repeat(ratingValue)} ${ratingValue}/5`
       : "Not rated";
     if (ratingValue) score.setAttribute("aria-label", `${ratingValue} out of 5 stars`);
     plot.className = "ratedMovieDescription";
@@ -651,19 +630,22 @@ async function loadRatedMovieDetails(id) {
   try {
     const data = await requestMovieData({ i: id, plot: "short" });
     if (!Object.prototype.hasOwnProperty.call(ratings, id)) return;
-    if (data.Response === "True") {
-      const savedEntry = getRatingEntry(id) || {
-        title: getSavedRatingTitle(id),
-        rating: getSavedRatingValue(id),
-      };
-      ratings[id] = {
-        ...savedEntry,
-        title: hasValue(data.Title) ? data.Title : savedEntry.title,
-        poster: hasPoster(data) ? data.Poster : savedEntry.poster || "",
-        plot: hasValue(data.Plot) ? data.Plot : savedEntry.plot || "",
-      };
-      saveProfileRatings();
+    if (data.Response !== "True") {
+      updateRatedMovieItem(id);
+      return;
     }
+
+    const savedEntry = getRatingEntry(id) || {
+      title: getSavedRatingTitle(id),
+      rating: getSavedRatingValue(id),
+    };
+    ratings[id] = {
+      ...savedEntry,
+      title: hasValue(data.Title) ? data.Title : savedEntry.title,
+      poster: hasPoster(data) ? data.Poster : savedEntry.poster || "",
+      plot: hasValue(data.Plot) ? data.Plot : savedEntry.plot || "",
+    };
+    saveProfileRatings();
     updateRatedMovieItem(id);
   } catch {
     updateRatedMovieItem(id);
@@ -713,12 +695,18 @@ document.addEventListener("click", (event) => {
     if (watchlist.some((movie) => movie.id === id)) {
       watchlist = watchlist.filter((movie) => movie.id !== id);
     } else {
+      const movieDetails = movieDetailsById[id];
+      const poster = $(".moviePoster, .recommendationPoster", card);
       watchlist.push({
         id,
         title: cardTitle(card),
         watched: false,
-        poster: getCardPosterUrl(card),
-        plot: getCardPlot(card),
+        poster: hasPoster(movieDetails)
+          ? movieDetails.Poster
+          : poster && !poster.hidden
+            ? poster.src
+            : "",
+        plot: hasValue(movieDetails && movieDetails.Plot) ? movieDetails.Plot : "",
       });
     }
   } else {
@@ -803,7 +791,9 @@ async function loadMovieDetails(movie, loadVersion, genreTags = null) {
     }
 
     movieDetailsById[movie.imdbID] = data;
-    if (genreTags) renderGenreTags(genreTags, data.Genre);
+    if (genreTags) {
+      renderGenreTags(genreTags, data.Genre);
+    }
     if (carouselMovies[selectedCarouselIndex]?.imdbID === movie.imdbID) {
       setMovieDetails(data);
     }
@@ -889,7 +879,6 @@ async function loadSearchMovieDetails(movie, card, query) {
   const genres = $(".genreList", card);
   const runtime = $(".searchResultRuntime", card);
   const plot = $(".searchResultPlot", card);
-
   try {
     const data = await requestMovieData({ i: movie.imdbID, plot: "short" });
     if (searchInput.value.trim() !== query || !card.isConnected) return;
@@ -947,6 +936,7 @@ function renderCarouselPosters() {
     poster.alt = `${movie.Title} (${movie.Year}) poster`;
     poster.dataset.movieId = movie.imdbID;
     poster.setAttribute("aria-current", offset === 0 ? "true" : "false");
+    poster.loading = "lazy";
     return poster;
   });
   movieCarouselTrack.replaceChildren(...posters);
@@ -1116,21 +1106,34 @@ function addRatingControls(movieInfo) {
     star.dataset.value = value;
     star.setAttribute("aria-label", `Rate ${value} star${value === 1 ? "" : "s"}`);
     star.setAttribute("aria-pressed", String(value <= savedRating));
-    star.textContent = "★";
-    star.addEventListener("mouseenter", () => showRating(value, rating, true));
+    star.textContent = "\u2605";
+    star.addEventListener("pointerenter", () => showRating(value, rating, true));
     star.addEventListener("focus", () => showRating(value, rating, true));
     star.addEventListener("click", () => {
-      const title = cardTitle(card);
-      const savedEntry = isPlainObject(ratings[id]) ? ratings[id] : {};
       applyRatingState(value, rating, result, clear);
-      ratings[id] = mergeMovieDetails({ ...savedEntry, rating: value }, id, title);
+      const savedEntry = isPlainObject(ratings[id]) ? ratings[id] : {};
+      const movieDetails = movieDetailsById[id];
+      const moviePoster = $(".moviePoster, .recommendationPoster", card);
+      ratings[id] = {
+        ...savedEntry,
+        title: cardTitle(card),
+        rating: value,
+        poster: hasPoster(movieDetails)
+          ? movieDetails.Poster
+          : moviePoster && !moviePoster.hidden
+            ? moviePoster.src
+            : savedEntry.poster || "",
+        plot: hasValue(movieDetails && movieDetails.Plot)
+          ? movieDetails.Plot
+          : savedEntry.plot || "",
+      };
       saveProfileRatings();
       renderRatings();
     });
     rating.append(star);
   }
 
-  rating.addEventListener("mouseleave", () => {
+  rating.addEventListener("pointerleave", () => {
     showRating(Number(rating.dataset.rating) || 0, rating);
   });
   rating.addEventListener("focusout", (event) => {
@@ -1228,11 +1231,22 @@ function addRatingControls(movieInfo) {
 
     const previousEntry = ratings[id];
     const savedEntry = isPlainObject(previousEntry) ? previousEntry : {};
-    ratings[id] = mergeMovieDetails(
-      { ...savedEntry, rating: getSavedRatingValue(id), review: reviewText },
-      id,
-      cardTitle(card),
-    );
+    const movieDetails = movieDetailsById[id];
+    const moviePoster = $(".moviePoster, .recommendationPoster", card);
+    ratings[id] = {
+      ...savedEntry,
+      title: cardTitle(card),
+      rating: getSavedRatingValue(id),
+      poster: hasPoster(movieDetails)
+        ? movieDetails.Poster
+        : moviePoster && !moviePoster.hidden
+          ? moviePoster.src
+          : savedEntry.poster || "",
+      plot: hasValue(movieDetails && movieDetails.Plot)
+        ? movieDetails.Plot
+        : savedEntry.plot || "",
+      review: reviewText,
+    };
 
     if (!saveProfileRatings()) {
       if (previousEntry === undefined) delete ratings[id];
@@ -1318,44 +1332,60 @@ async function runMovieSearch(term) {
   }
 }
 
-movieSearchForm?.addEventListener("submit", (event) => {
-  if (!searchResultsPage) return;
+function runInitialSearch() {
+  const query = new URLSearchParams(window.location.search).get("q")?.trim() || "";
+  searchInput.value = query;
+  if (query) runMovieSearch(query);
+}
 
+function showHomeContent() {
+  if (searchPage) {
+    searchResults.hidden = true;
+    searchResults.replaceChildren();
+    searchStatus.textContent = "";
+    return;
+  }
+
+  moviePanel.hidden = false;
+  movieCarousel.hidden = false;
+  featuredMovie.hidden = false;
+  sidePanel.hidden = false;
+  if (searchResults) searchResults.hidden = true;
+  searchResults?.replaceChildren();
+  if (searchStatus) searchStatus.textContent = "";
+  loadRandomHomeMovies();
+}
+
+movieSearchForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   const query = searchInput.value.trim();
   if (!query) return;
 
-  const url = new URL(window.location.href);
-  url.searchParams.set("q", query);
-  window.history.replaceState(null, "", url);
-  runMovieSearch(query);
+  if (searchPage) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("q", query);
+    window.history.replaceState({}, "", url);
+    runMovieSearch(query);
+    return;
+  }
+
+  window.location.href = `search.html?q=${encodeURIComponent(query)}`;
+});
+
+searchInput?.addEventListener("input", () => {
+  if (!searchInput.value.trim()) showHomeContent();
 });
 
 function showSignedInPageState(displayName) {
   accountName.textContent = displayName;
-  logoutIcon.textContent = guestMode ? "↪" : "↗";
+  logoutIcon.textContent = guestMode ? "\u21AA" : "\u2197";
   logoutLabel.textContent = guestMode ? "Sign in" : "Sign out";
-}
-
-function initializeSubpage(displayName) {
-  showSignedInPageState(displayName);
-  if (ratingsPage) renderRatings();
-  else if (watchlistPage) renderWatchlist();
-  else {
-    renderWatchlist();
-    runMovieSearch(new URLSearchParams(window.location.search).get("q") || "");
-  }
 }
 
 function initializePage() {
   const savedUsernameKey = load(SESSION_KEY, null);
   const savedAccount = getAccounts().find((account) => account.usernameKey === savedUsernameKey);
   const guestData = savedAccount ? null : loadGuestData();
-  const isSubpage = ratingsPage || watchlistPage || searchResultsPage;
-
-  if (searchResultsPage && searchInput) {
-    searchInput.value = new URLSearchParams(window.location.search).get("q") || "";
-  }
 
   if (savedAccount) {
     activeAccount = savedAccount;
@@ -1363,8 +1393,21 @@ function initializePage() {
     const savedRatings = load(profileRatingsKey(savedAccount.usernameKey), {});
     watchlist = Array.isArray(savedWatchlist) ? savedWatchlist : [];
     ratings = isPlainObject(savedRatings) ? savedRatings : {};
-    if (isSubpage) initializeSubpage(`Signed in as ${savedAccount.username}`);
-    else activateAccount(savedAccount);
+
+    if (searchPage) {
+      showSignedInPageState(`Signed in as ${savedAccount.username}`);
+      renderWatchlist();
+      runInitialSearch();
+      return;
+    }
+
+    if (ratingsPage || watchlistPage) {
+      showSignedInPageState(`Signed in as ${savedAccount.username}`);
+      if (ratingsPage) renderRatings();
+      else renderWatchlist();
+    } else {
+      activateAccount(savedAccount);
+    }
     return;
   }
 
@@ -1372,8 +1415,26 @@ function initializePage() {
     guestMode = true;
     watchlist = guestData.watchlist;
     ratings = guestData.ratings;
-    if (isSubpage) initializeSubpage("Guest mode - changes are temporary");
-    else enterMovieApp("Guest mode - changes are temporary");
+    if (searchPage) {
+      showSignedInPageState("Guest mode - changes are temporary");
+      renderWatchlist();
+      runInitialSearch();
+      return;
+    }
+
+    if (ratingsPage || watchlistPage) {
+      showSignedInPageState("Guest mode - changes are temporary");
+      if (ratingsPage) renderRatings();
+      else renderWatchlist();
+    } else {
+      enterMovieApp("Guest mode - changes are temporary");
+    }
+    return;
+  }
+
+  if (searchPage) {
+    renderWatchlist();
+    runInitialSearch();
     return;
   }
 
@@ -1381,8 +1442,6 @@ function initializePage() {
     ratingsStatus.textContent = "Sign in on the movies page to see your ratings.";
   } else if (watchlistPage) {
     watchlistStatus.textContent = "Sign in or continue as a guest on the movies page to see your watchlist.";
-  } else if (searchResultsPage) {
-    window.location.replace("main.html");
   }
 }
 

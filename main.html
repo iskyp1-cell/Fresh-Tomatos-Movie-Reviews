@@ -47,6 +47,7 @@
             id="password-toggle"
             type="button"
             aria-label="Show password"
+            aria-controls="auth-password"
             aria-pressed="false"
           >Show</button>
         </div>
@@ -79,36 +80,36 @@
         <p class="brandName">Fresh Tomatoes</p>
       </div>
 
-      <form class="movieSearchForm" id="movie-search-form" action="search-results.html" method="get">
+      <form class="movieSearchForm" id="movie-search-form" role="search">
         <input
           class="movieSearch"
           id="movie-search"
-          name="q"
           type="search"
           placeholder="Search movies..."
           aria-label="Search movies"
-          required
         />
-        <button class="movieSearchButton" type="submit">Search</button>
       </form>
 
       <div class="headerActions">
         <span class="accountName" id="account-name"></span>
         <button class="watchlistToggle themeToggle" id="theme-toggle" type="button">
-          <span aria-hidden="true">☀</span>
+          <span aria-hidden="true">&#9728;</span>
           <span class="themeToggleLabel">Light Mode</span>
         </button>
+
         <a class="watchlistToggle" id="ratings-toggle" href="ratings.html">
-          <span aria-hidden="true">★</span>
+          <span aria-hidden="true">&#9733;</span>
           Ratings
         </a>
+
         <a class="watchlistToggle" id="watchlist-toggle" href="watchlist.html">
-          <span aria-hidden="true">♡</span>
+          <span aria-hidden="true">&#9825;</span>
           Watchlist
           <span class="watchlistCount" id="watchlist-count">0</span>
         </a>
+
         <button class="watchlistToggle" id="logout-button" type="button">
-          <span id="logout-icon" aria-hidden="true">↗</span>
+          <span id="logout-icon" aria-hidden="true">&#8599;</span>
           <span id="logout-label">Sign out</span>
         </button>
       </div>
@@ -121,6 +122,7 @@
             class="carouselButton previousButton"
             type="button"
             aria-label="Previous movie"
+            aria-controls="movie-carousel-track"
             disabled
           >‹</button>
 
@@ -134,14 +136,17 @@
             class="carouselButton nextButton"
             type="button"
             aria-label="Next movie"
+            aria-controls="movie-carousel-track"
             disabled
           >›</button>
         </div>
 
         <article class="movieCard" data-movie-id="featuredMovie">
           <img class="moviePoster" alt="Selected movie poster" hidden />
+
           <div class="movieInfo">
             <h2 class="movieTitle"></h2>
+
             <p class="movieMetadata">
               <strong>Genre:</strong>
               <span id="movie-genre">Unavailable</span>
@@ -149,17 +154,17 @@
               <strong>Duration:</strong>
               <span id="movie-runtime">Unavailable</span>
             </p>
+
             <details class="movieDescription">
               <summary>About This Movie</summary>
               <p id="movie-description">Description unavailable.</p>
             </details>
+
             <button class="watchlistAddButton" type="button">
               Add to Watchlist
             </button>
           </div>
         </article>
-
-        <p class="searchStatus" id="search-status" role="status"></p>
       </div>
 
       <section class="recommendationPanel">
@@ -240,6 +245,7 @@
       Samiha Chowdhury · Patrick Isky · Ibrahim Jamhour · Josean Carrasquillo ·
       Jake Torraca
     </p>
+
     <p class="footerCopyright">
       © 2026 Fresh Tomatoes · A fresh take on finding your next movie.
     </p>
@@ -248,3 +254,4 @@
   <script src="script.js"></script>
 </body>
 </html>
+

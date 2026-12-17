@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search Results - Fresh Tomatoes</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="resultsPage siteEntered">
+  <div class="pageLayout">
+    <header class="topBar">
+      <div class="brandIdentity">
+        <img class="brandLogo" src="Tomato-Whole-Green-Clip-Art.png" alt="" />
+        <p class="brandName">Fresh Tomatoes</p>
+      </div>
+      <form class="movieSearchForm" action="results.html" method="get">
+        <input class="movieSearch" id="movie-search" name="q" type="search"
+          placeholder="Search movies..." aria-label="Search movies" required />
+        <button class="watchlistToggle searchButton" type="submit">Search</button>
+      </form>
+
+      <div class="headerActions">
+        <a class="watchlistToggle" href="main.html">← Back to Movies</a>
+        <span class="accountName" id="account-name"></span>
+        <button class="watchlistToggle themeToggle" id="theme-toggle" type="button">
+          <span aria-hidden="true">☀</span>
+          <span class="themeToggleLabel">Light Mode</span>
+        </button>
+        <a class="watchlistToggle" href="ratings.html"><span aria-hidden="true">★</span> Ratings</a>
+        <a class="watchlistToggle" href="watchlist.html"><span aria-hidden="true">♡</span> Watchlist</a>
+        <button class="watchlistToggle" id="logout-button" type="button">
+          <span id="logout-icon" aria-hidden="true">↗</span>
+          <span id="logout-label">Sign out</span>
+        </button>
+      </div>
+    </header>
+    <main class="mainContent resultsContent">
+      <section class="moviePanel" aria-labelledby="results-heading">
+        <h1 id="results-heading">Search Results</h1>
+        <p class="searchStatus" id="search-status" role="status" aria-live="polite">Enter a movie title to search.</p>
+        <div class="searchResultsGrid" id="api-results"></div>
+      </section>
+    </main>
+  </div>
+  <footer class="siteFooter">
+    <p class="footerCredits"><strong>Credits:</strong> Samiha Chowdhury · Patrick Isky · Ibrahim Jamhour · Josean Carrasquillo · Jake Torraca</p>
+    <p class="footerCopyright">© 2026 Fresh Tomatoes · A fresh take on finding your next movie.</p>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
